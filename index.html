@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wild Routes — Bikepacking Adventures</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        earth: {
+                            50: '#faf6f1',
+                            100: '#f0e6d6',
+                            200: '#e0ccad',
+                            300: '#ccaa7a',
+                            400: '#b8884d',
+                            500: '#a67236',
+                            600: '#8c5a2a',
+                            700: '#704524',
+                            800: '#5c3920',
+                            900: '#4d301c',
+                        },
+                        forest: {
+                            50: '#f0f7f4',
+                            100: '#dbede3',
+                            200: '#b9dcc9',
+                            300: '#89c3a5',
+                            400: '#5ba67e',
+                            500: '#3a8a63',
+                            600: '#2a6e4e',
+                            700: '#235940',
+                            800: '#1f4735',
+                            900: '#1a3b2d',
+                        },
+                        dusk: {
+                            50: '#fdf4f3',
+                            100: '#fce7e4',
+                            200: '#fad3cd',
+                            300: '#f5b3a8',
+                            400: '#ed8675',
+                            500: '#e05f4a',
+                            600: '#cc442e',
+                            700: '#ab3623',
+                            800: '#8d3021',
+                            900: '#762d22',
+                        },
+                        night: {
+                            800: '#1a1f2e',
+                            900: '#0f1219',
+                            950: '#080a10',
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Playfair Display', 'serif'],
+                        body: ['Inter', 'sans-serif'],
+                        accent: ['Space Grotesk', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <meta name="description" content="Wild Routes — Bikepacking Adventures">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+<body class="bg-night-950 text-white font-body antialiased overflow-x-hidden">
+
+    <!-- Preloader -->
+    <div id="preloader" class="fixed inset-0 z-[9999] bg-night-950 flex items-center justify-center transition-opacity duration-700">
+        <div class="text-center">
+            <div class="relative w-20 h-20 mx-auto mb-6">
+                <div class="absolute inset-0 border-2 border-earth-400/30 rounded-full"></div>
+                <div class="absolute inset-0 border-2 border-t-earth-400 rounded-full animate-spin"></div>
+                <i class="fa-solid fa-bicycle absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-earth-400 text-2xl"></i>
+            </div>
+            <p class="text-earth-300 font-accent tracking-[0.3em] text-sm uppercase">Loading Adventure</p>
+        </div>
+        <script>
+            window.addEventListener('load', function() {
+                setTimeout(function() {
+                    const preloader = document.getElementById('preloader');
+                    preloader.style.opacity = '0';
+                    preloader.style.pointerEvents = 'none';
+                    setTimeout(() => preloader.remove(), 700);
+                    document.body.classList.remove('overflow-hidden');
+                }, 1200);
+            });
+        </script>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div id="cursor" class="fixed w-5 h-5 border-2 border-earth-400 rounded-full pointer-events-none z-[9998] mix-blend-difference transition-transform duration-150 ease-out hidden lg:block" style="transform: translate(-50%, -50%)"></div>
+    <div id="cursorDot" class="fixed w-1.5 h-1.5 bg-earth-400 rounded-full pointer-events-none z-[9998] mix-blend-difference hidden lg:block" style="transform: translate(-50%, -50%)"></div>
+    <script>
+        const cursor = document.getElementById('cursor');
+        const cursorDot = document.getElementById('cursorDot');
+        let mouseX = 0, mouseY = 0, cursorX = 0, cursorY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX; mouseY = e.clientY;
+            cursorDot.style.left = mouseX + 'px';
+            cursorDot.style.top = mouseY + 'px';
+        });
+        function animateCursor() {
+            cursorX += (mouseX - cursorX) * 0.15;
+            cursorY += (mouseY - cursorY) * 0.15;
+            cursor.style.left = cursorX + 'px';
+            cursor.style.top = cursorY + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+        document.querySelectorAll('a, button').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.style.transform = 'translate(-50%, -50%) scale(2.5)');
+            el.addEventListener('mouseleave', () => cursor.style.transform = 'translate(-50%, -50%) scale(1)');
+        });
+    </script>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-[100] transition-all duration-500">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <a href="#hero" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 bg-gradient-to-br from-earth-400 to-dusk-500 rounded-lg flex items-center justify-center group-hover:rotate-12 transition-transform duration-300">
+                        <i class="fa-solid fa-mountain-sun text-white text-sm"></i>
+                    </div>
+                    <span class="font-display font-bold text-xl tracking-wide">Wild<span class="text-earth-400">Routes</span></span>
+                </a>
+
+                <div class="hidden lg:flex items-center gap-8">
+                    <a href="#about" class="nav-link relative text-sm font-medium text-white/70 hover:text-white transition-colors duration-300 group">
+                        À propos
+                        <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-earth-400 group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                    <a href="#destinations" class="nav-link relative text-sm font-medium text-white/70 hover:text-white transition-colors duration-300 group">
+                        Destinations
+                        <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-earth-400 group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                    <a href="#gear" class="nav-link relative text-sm font-medium text-white/70 hover:text-white transition-colors duration-300 group">
+                        Équipement
+                        <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-earth-400 group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                    <a href="#gallery" class="nav-link relative text-sm font-medium text-white/70 hover:text-white transition-colors duration-300 group">
+                        Galerie
+                        <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-earth-400 group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                    <a href="#stories" class="nav-link relative text-sm font-medium text-white/70 hover:text-white transition-colors duration-300 group">
+                        Récits
+                        <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-earth-400 group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                    <a href="#contact" class="ml-4 px-6 py-2.5 bg-gradient-to-r from-earth-500 to-dusk-500 text-white text-sm font-semibold rounded-full hover:shadow-lg hover:shadow-earth-500/25 hover:-translate-y-0.5 transition-all duration-300">
+                        Rejoindre l'aventure
+                    </a>
+                </div>
+
+                <button id="menuBtn" class="lg:hidden w-10 h-10 flex flex-col items-center justify-center gap-1.5 group">
+                    <span class="w-6 h-0.5 bg-white transition-all duration-300 origin-center group-[.active]:rotate-45 group-[.active]:translate-y-2"></span>
+                    <span class="w-6 h-0.5 bg-white transition-all duration-300 group-[.active]:opacity-0"></span>
+                    <span class="w-6 h-0.5 bg-white transition-all duration-300 origin-center group-[.active]:-rotate-45 group-[.active]:-translate-y-2"></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="lg:hidden fixed inset-0 bg-night-950/98 backdrop-blur-xl z-[-1] flex items-center justify-center opacity-0 pointer-events-none transition-all duration-500">
+            <div class="text-center space-y-8">
+                <a href="#about" class="mobile-link block text-3xl font-display font-bold text-white/80 hover:text-earth-400 transition-colors">À propos</a>
+                <a href="#destinations" class="mobile-link block text-3xl font-display font-bold text-white/80 hover:text-earth-400 transition-colors">Destinations</a>
+                <a href="#gear" class="mobile-link block text-3xl font-display font-bold text-white/80 hover:text-earth-400 transition-colors">Équipement</a>
+                <a href="#gallery" class="mobile-link block text-3xl font-display font-bold text-white/80 hover:text-earth-400 transition-colors">Galerie</a>
+                <a href="#stories" class="mobile-link block text-3xl font-display font-bold text-white/80 hover:text-earth-400 transition-colors">Récits</a>
+                <a href="#contact" class="inline-block mt-4 px-8 py-3 bg-gradient-to-r from-earth-500 to-dusk-500 text-white font-semibold rounded-full">Rejoindre l'aventure</a>
+            </div>
+        </div>
+
+        <script>
+            const navbar = document.getElementById('navbar');
+            const menuBtn = document.getElementById('menuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            let lastScroll = 0;
+
+            window.addEventListener('scroll', () => {
+                const currentScroll = window.scrollY;
+                if (currentScroll > 100) {
+                    navbar.classList.add('bg-night-950/90', 'backdrop-blur-xl', 'shadow-lg', 'shadow-black/20');
+                } else {
+                    navbar.classList.remove('bg-night-950/90', 'backdrop-blur-xl', 'shadow-lg', 'shadow-black/20');
+                }
+                lastScroll = currentScroll;
+            });
+
+            menuBtn.addEventListener('click', () => {
+                menuBtn.classList.toggle('active');
+                if (mobileMenu.classList.contains('pointer-events-none')) {
+                    mobileMenu.classList.remove('opacity-0', 'pointer-events-none');
+                    mobileMenu.classList.add('opacity-100', 'pointer-events-auto');
+                } else {
+                    mobileMenu.classList.add('opacity-0', 'pointer-events-none');
+                    mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
+                }
+            });
+
+            document.querySelectorAll('.mobile-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    menuBtn.classList.remove('active');
+                    mobileMenu.classList.add('opacity-0', 'pointer-events-none');
+                    mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
+                });
+            });
+        </script>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero" class="relative min-h-screen flex items-center overflow-hidden">
+        <!-- Background -->
+        <div class="absolute inset-0">
+            <img src="https://placehold.co/1920x1080" alt="Bikepacking in mountains" class="w-full h-full object-cover opacity-40">
+            <div class="absolute inset-0 bg-gradient-to-b from-night-950/60 via-night-950/40 to-night-950"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-night-950/80 to-transparent"></div>
+        </div>
+
+        <!-- Floating particles -->
+        <div id="particles" class="absolute inset-0 pointer-events-none overflow-hidden">
+        </div>
+
+        <!-- Content -->
+        <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 pt-24 pb-20">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="hero-content">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-sm border border-white/10 rounded-full mb-8 opacity-0 animate-fadeIn">
+                        <span class="w-2 h-2 bg-forest-400 rounded-full animate-pulse"></span>
+                        <span class="text-sm font-accent text-earth-200 tracking-wide">Saison 2025 ouverte</span>
+                    </div>
+
+                    <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-900 leading-[0.95] mb-6 opacity-0 animate-fadeInUp">
+                        <span class="block text-white">Explore.</span>
+                        <span class="block bg-gradient-to-r from-earth-300 via-dusk-400 to-earth-400 bg-clip-text text-transparent">Pédale.</span>
+                        <span class="block text-white">Vis.</span>
+                    </h1>
+
+                    <p class="text-lg sm:text-xl text-white/60 max-w-lg leading-relaxed mb-10 opacity-0 animate-fadeInUp2">
+                        Le bikepacking redéfinit l'aventure. Partez avec votre vélo, quelques sacs, et une soif inépuisable de liberté à travers les plus beaux paysages du monde.
+                    </p>
+
+                    <div class="flex flex-wrap gap-4 mb-16 opacity-0 animate-fadeInUp3">
+                        <a href="#destinations" class="group relative px-8 py-4 bg-gradient-to-r from-earth-500 to-dusk-500 text-white font-semibold rounded-full overflow-hidden hover:shadow-2xl hover:shadow-earth-500/30 transition-all duration-500">
+                            <span class="relative z-10 flex items-center gap-2">
+                                Découvrir les routes
+                                <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                            </span>
+                            <div class="absolute inset-0 bg-gradient-to-r from-dusk-500 to-earth-500 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        </a>
+                        <a href="#stories" class="group px-8 py-4 border border-white/20 text-white font-semibold rounded-full backdrop-blur-sm hover:bg-white/10 hover:border-white/40 transition-all duration-300 flex items-center gap-2">
+                            <i class="fa-solid fa-play text-xs"></i>
+                            Voir les récits
+                        </a>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="grid grid-cols-3 gap-8 opacity-0 animate-fadeInUp4">
+                        <div>
+                            <div class="text-3xl sm:text-4xl font-display font-bold text-earth-400" id="stat1">0</div>
+                            <div class="text-sm text-white/40 mt-1">Routes explorées</div>
+                        </div>
+                        <div>
+                            <div class="text-3xl sm:text-4xl font-display font-bold text-forest-400" id="stat2">0</div>
+                            <div class="text-sm text-white/40 mt-1">Pays traversés</div>
+                        </div>
+                        <div>
+                            <div class="text-3xl sm:text-4xl font-display font-bold text-dusk-400" id="stat3">0</div>
+                            <div class="text-sm text-white/40 mt-1">Km parcourus</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right side - Floating card -->
+                <div class="hidden lg:flex justify-center items-center">
+                    <div class="relative">
+                        <div class="absolute -inset-4 bg-gradient-to-r from-earth-500/20 to-dusk-500/20 rounded-3xl blur-3xl animate-pulse"></div>
+                        <div class="relative bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-8 max-w-sm transform hover:scale-105 transition-transform duration-700 animate-float">
+                            <img src="https://placehold.co/400x300" alt="Bikepacker on trail" class="w-full h-48 object-cover rounded-2xl mb-6">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-10 h-10 bg-earth-500/20 rounded-full flex items-center justify-center">
+                                    <i class="fa-solid fa-route text-earth-400"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-semibold">Route du moment</div>
+                                    <div class="text-xs text-white/50">Alpes françaises</div>
+                                </div>
+                            </div>
+                            <div class="flex gap-4 text-xs text-white/50">
+                                <span class="flex items-center gap-1"><i class="fa-solid fa-road text-earth-400"></i> 340 km</span>
+                                <span class="flex items-center gap-1"><i class="fa-solid fa-mountain text-forest-400"></i> 6200 D+</span>
+                                <span class="flex items-center gap-1"><i class="fa-solid fa-calendar text-dusk-400"></i> 5 jours</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce">
+            <span class="text-xs text-white/40 font-accent tracking-widest uppercase">Scroll</span>
+            <div class="w-5 h-8 border-2 border-white/20 rounded-full flex justify-center pt-1.5">
+                <div class="w-1 h-2 bg-earth-400 rounded-full animate-scrollDot"></div>
+            </div>
+        </div>
+
+        <style>
+            @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+            @keyframes fadeInUp { from { opacity:0; transform:translateY(40px) } to { opacity:1; transform:translateY(0) } }
+            @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-20px) } }
+            @keyframes scrollDot { 0%,100% { opacity:0; transform:translateY(0) } 50% { opacity:1; transform:translateY(6px) } }
+            @keyframes particle { 0% { transform: translateY(100vh) rotate(0deg); opacity:0 } 10% { opacity:0.6 } 90% { opacity:0.6 } 100% { transform: translateY(-10vh) rotate(720deg); opacity:0 } }
+            .animate-fadeIn { animation: fadeIn 1s 0.5s forwards }
+            .animate-fadeInUp { animation: fadeInUp 1s 0.7s forwards }
+            .animate-fadeInUp2 { animation: fadeInUp 1s 0.9s forwards }
+            .animate-fadeInUp3 { animation: fadeInUp 1s 1.1s forwards }
+            .animate-fadeInUp4 { animation: fadeInUp 1s 1.3s forwards }
+            .animate-float { animation: float 6s ease-in-out infinite }
+            .animate-scrollDot { animation: scrollDot 2s ease-in-out infinite }
+        </style>
+
+        <script>
+            // Particles
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'absolute w-1 h-1 rounded-full';
+                particle.style.backgroundColor = ['#b8884d', '#5ba67e', '#ed8675'][Math.floor(Math.random() * 3)];
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.opacity = Math.random() * 0.5 + 0.1;
+                particle.style.animation = `particle ${Math.random() * 15 + 10}s linear ${Math.random() * 10}s infinite`;
+                particlesContainer.appendChild(particle);
+            }
+
+            // Counter animation
+            function animateCounter(id, target, suffix = '') {
+                const el = document.getElementById(id);
+                let current = 0;
+                const increment = target / 60;
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    el.textContent = Math.floor(current).toLocaleString() + suffix;
+                }, 30);
+            }
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        animateCounter('stat1', 127);
+                        animateCounter('stat2', 34);
+                        animateCounter('stat3', 48500, '+');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.5 });
+            observer.observe(document.getElementById('stat1'));
+        </script>
+    </section>
+
+    <!-- Marquee -->
+    <div class="relative py-4 bg-gradient-to-r from-earth-500/10 via-dusk-500/10 to-forest-500/10 border-y border-white/5 overflow-hidden">
+        <div class="flex animate-marquee whitespace-nowrap">
+            <span class="mx-8 text-sm font-accent text-white/30 tracking-widest uppercase flex items-center gap-3"><i class="fa-solid fa-star text-earth-500/50 text-xs"></i> Bikepacking</span>
+            <span class="mx-8 text-sm font-accent text-white/30 tracking-widest uppercase flex items-center gap-3"><i class="fa-solid fa-star text-forest-500/50 text-xs"></i> Aventure</span>
+            <span class="mx-8 text-sm font-accent text-white/30 tracking-widest uppercase flex items-center gap-3"><i class="fa-solid fa-star text-dusk-500/50 text-xs"></i> Liberté</span>
+            <span class="mx-8 text-sm font-accent text-white/30 tracking-widest uppercase flex items-center gap-3"><i class="fa-solid fa-star text-earth-500/50 text-xs"></i> Nature</span>
+            <span class="mx-8 text-sm font-accent text-white/30 tracking-widest uppercase flex items-center gap-3"><i class="fa-solid fa-star text-forest-500/50 text-xs"></i> Exploration</span>
+            <span class="mx-8 text-sm font-accent text-white/30 tracking-widest uppercase flex items-center gap-3"><i class="fa-solid fa-star text-dusk-500/50 text-xs"></i> Gravel</span>
+            <span class="mx-8 text-sm font-accent text-white/30 tracking-widest uppercase flex items-center gap-3"><i class="fa-solid fa-star text-earth-500/50 text-xs"></i> Bivouac</span>
+            <span class="mx-8 text-sm font-accent text-white/30 tracking-widest uppercase flex items-center gap-3"><i class="fa-solid fa-star text-forest-500/50 text-xs"></i> Minimalisme</span>
+            <span class="mx-8 text-sm font-accent text-white/30 tracking-widest uppercase flex items-center gap-3"><i class="fa-solid fa-star text-earth-500/50 text-xs"></i> Bikepacking</span>
+            <span class="mx-8 text-sm font-accent text-white/30 tracking-widest uppercase flex items-center gap-3"><i class="fa-solid fa-star text-forest-500/50 text-xs"></i> Aventure</span>
+            <span class="mx-8 text-sm font-accent text-white/30 tracking-widest uppercase flex items-center gap-3"><i class="fa-solid fa-star text-dusk-500/50 text-xs"></i> Liberté</span>
+            <span class="mx-8 text-sm font-accent text-white/30 tracking-widest uppercase flex items-center gap-3"><i class="fa-solid fa-star text-earth-500/50 text-xs"></i> Nature</span>
+            <span class="mx-8 text-sm font-accent text-white/30 tracking-widest uppercase flex items-center gap-3"><i class="fa-solid fa-star text-forest-500/50 text-xs"></i> Exploration</span>
+            <span class="mx-8 text-sm font-accent text-white/30 tracking-widest uppercase flex items-center gap-3"><i class="fa-solid fa-star text-dusk-500/50 text-xs"></i> Gravel</span>
+            <span class="mx-8 text-sm font-accent text-white/30 tracking-widest uppercase flex items-center gap-3"><i class="fa-solid fa-star text-earth-500/50 text-xs"></i> Bivouac</span>
+            <span class="mx-8 text-sm font-accent text-white/30 tracking-widest uppercase flex items-center gap-3"><i class="fa-solid fa-star text-forest-500/50 text-xs"></i> Minimalisme</span>
+        </div>
+        <style>
+            @keyframes marquee { 0% { transform: translateX(0) } 100% { transform: translateX(-50%) } }
+            .animate-marquee { animation: marquee 30s linear infinite }
+        </style>
+    </div>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 lg:py-32 relative">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-earth-500/5 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-forest-500/5 rounded-full blur-3xl"></div>
+
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <!-- Left - Images -->
+                <div class="relative reveal-on-scroll">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-4">
+                            <div class="rounded-2xl overflow-hidden hover:scale-105 transition-transform duration-700">
+                                <img src="https://placehold.co/400x500" alt="Bikepacker in forest" class="w-full h-64 object-cover">
+                            </div>
+                            <div class="rounded-2xl overflow-hidden bg-gradient-to-br from-earth-500 to-dusk-500 p-6 flex flex-col items-center justify-center text-center hover:scale-105 transition-transform duration-700">
+                                <i class="fa-solid fa-heart text-3xl text-white mb-3"></i>
+                                <div class="text-2xl font-display font-bold">100%</div>
+                                <div class="text-sm text-white/70">Passion pure</div>
+                            </div>
+                        </div>
+                        <div class="space-y-4 pt-8">
+                            <div class="rounded-2xl overflow-hidden bg-gradient-to-br from-forest-600 to-forest-800 p-6 flex flex-col items-center justify-center text-center hover:scale-105 transition-transform duration-700">
+                                <i class="fa-solid fa-leaf text-3xl text-forest-300 mb-3"></i>
+                                <div class="text-2xl font-display font-bold">Éco</div>
+                                <div class="text-sm text-white/70">Responsable</div>
+                            </div>
+                            <div class="rounded-2xl overflow-hidden hover:scale-105 transition-transform duration-700">
+                                <img src="https://placehold.co/400x500" alt="Mountain bike trail" class="w-full h-64 object-cover">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="absolute -bottom-4 -right-4 w-24 h-24 bg-dusk-500/20 rounded-full blur-xl"></div>
+                </div>
+
+                <!-- Right - Content -->
+                <div class="reveal-on-scroll">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-earth-500/10 border border-earth-500/20 rounded-full text-earth-400 text-sm font-accent mb-6">
+                        <i class="fa-solid fa-compass"></i>
+                        Qu'est-ce que le bikepacking ?
+                    </div>
+
+                    <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6">
+                        L'art de voyager
+                        <span class="bg-gradient-to-r from-earth-300 to-dusk-400 bg-clip-text text-transparent">à vélo</span>
+                    </h2>
+
+                    <p class="text-lg text-white/60 leading-relaxed mb-8">
+                        Le bikepacking est bien plus qu'un sport — c'est une philosophie de vie. Mêlant cyclisme, randonnée et camping minimaliste, il vous invite à explorer des territoires sauvages et inaccessibles avec une approche légère et responsable.
+                    </p>
+
+                    <div class="space-y-6 mb-10">
+                        <div class="flex gap-4 group">
+                            <div class="flex-shrink-0 w-12 h-12 bg-earth-500/10 rounded-xl flex items-center justify-center group-hover:bg-earth-500/20 transition-colors">
+                                <i class="fa-solid fa-feather text-earth-400"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">Ultra-léger</h4>
+                                <p class="text-sm text-white/50">Chaque gramme compte. Apprenez à voyager avec l'essentiel et découvrez la liberté du minimalisme.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 group">
+                            <div class="flex-shrink-0 w-12 h-12 bg-forest-500/10 rounded-xl flex items-center justify-center group-hover:bg-forest-500/20 transition-colors">
+                                <i class="fa-solid fa-tent text-forest-400"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">Bivouac sauvage</h4>
+                                <p class="text-sm text-white/50">Dormez sous les étoiles, au bord d'un lac de montagne ou dans une clairière secrète.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 group">
+                            <div class="flex-shrink-0 w-12 h-12 bg-dusk-500/10 rounded-xl flex items-center justify-center group-hover:bg-dusk-500/20 transition-colors">
+                                <i class="fa-solid fa-map-location-dot text-dusk-400"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">Hors des sentiers battus</h4>
+                                <p class="text-sm text-white/50">Chemins de terre, singles, pistes forestières — là où les voitures ne passent pas.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="#destinations" class="inline-flex items-center gap-2 text-earth-400 font-semibold hover:gap-4 transition-all duration-300">
+                        Explorer nos itinéraires
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const revealElements = document.querySelectorAll('.reveal-on-scroll');
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                    }
+                });
+            }, { threshold: 0.1 });
+            revealElements.forEach(el => revealObserver.observe(el));
+        </script>
+        <style>
+            .reveal-on-scroll { opacity: 0; transform: translateY(60px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+            .reveal-on-scroll.revealed { opacity: 1; transform: translateY(0); }
+        </style>
+    </section>
+
+    <!-- Destinations Section -->
+    <section id="destinations" class="py-24 lg:py-32 relative">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="text-center mb-16 reveal-on-scroll">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-forest-500/10 border border-forest-500/20 rounded-full text-forest-400 text-sm font-accent mb-6">
+                    <i class="fa-solid fa-globe"></i>
+                    Destinations de rêve
+                </div>
+                <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold mb-6">
+                    Les plus belles
+                    <span class="bg-gradient-to-r from-forest-300 to-earth-400 bg-clip-text text-transparent">routes du monde</span>
+                </h2>
+                <p class="text-lg text-white/50 max-w-2xl mx-auto">
+                    Des sentiers alpins escarpés aux pistes désertiques infinies, découvrez nos itinéraires sélectionnés par des bikepackers chevronnés.
+                </p>
+            </div>
+
+            <!-- Destination Cards -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                <!-- Card 1 -->
+                <div class="group relative bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl overflow-hidden hover:border-earth-500/30 transition-all duration-500 reveal-on-scroll">
+                    <div class="relative overflow-hidden">
+                        <img src="https://placehold.co/600x400" alt="French Alps" class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-night-950 via-transparent to-transparent"></div>
+                        <div class="absolute top-4 right-4 px-3 py-1 bg-earth-500/90 backdrop-blur-sm rounded-full text-xs font-semibold">
+                            <i class="fa-solid fa-fire mr-1"></i> Populaire
+                        </div>
+                        <div class="absolute bottom-4 left-4 flex gap-2">
+                            <span class="px-2 py-1 bg-white/10 backdrop-blur-sm rounded-full text-xs">Alpes</span>
+                            <span class="px-2 py-1 bg-white/10 backdrop-blur-sm rounded-full text-xs">France</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display text-xl font-bold mb-2 group-hover:text-earth-400 transition-colors">La Grande Traversée des Alpes</h3>
+                        <p class="text-sm text-white/50 mb-4">De Thonon-les-Bains à Nice, 720 km de purs sentiers alpins à travers les plus beaux massifs français.</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex gap-4 text-xs text-white/40">
+                                <span><i class="fa-solid fa-road text-earth-400 mr-1"></i> 720 km</span>
+                                <span><i class="fa-solid fa-mountain text-forest-400 mr-1"></i> 18 000 D+</span>
+                                <span><i class="fa-solid fa-calendar text-dusk-400 mr-1"></i> 12-15 j</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center gap-1">
+                            <span class="text-xs text-white/30">Difficulté:</span>
+                            <div class="flex gap-0.5">
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-white/10 rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="group relative bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl overflow-hidden hover:border-forest-500/30 transition-all duration-500 reveal-on-scroll">
+                    <div class="relative overflow-hidden">
+                        <img src="https://placehold.co/600x400" alt="Iceland" class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-night-950 via-transparent to-transparent"></div>
+                        <div class="absolute top-4 right-4 px-3 py-1 bg-forest-500/90 backdrop-blur-sm rounded-full text-xs font-semibold">
+                            <i class="fa-solid fa-snowflake mr-1"></i> Sauvage
+                        </div>
+                        <div class="absolute bottom-4 left-4 flex gap-2">
+                            <span class="px-2 py-1 bg-white/10 backdrop-blur-sm rounded-full text-xs">Volcans</span>
+                            <span class="px-2 py-1 bg-white/10 backdrop-blur-sm rounded-full text-xs">Islande</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display text-xl font-bold mb-2 group-hover:text-forest-400 transition-colors">Islande — La Route des Highlands</h3>
+                        <p class="text-sm text-white/50 mb-4">Traversez les hauts plateaux islandais entre geysers, glaciers et rivières sauvages. Une aventure hors du temps.</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex gap-4 text-xs text-white/40">
+                                <span><i class="fa-solid fa-road text-earth-400 mr-1"></i> 560 km</span>
+                                <span><i class="fa-solid fa-mountain text-forest-400 mr-1"></i> 7 200 D+</span>
+                                <span><i class="fa-solid fa-calendar text-dusk-400 mr-1"></i> 10-12 j</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center gap-1">
+                            <span class="text-xs text-white/30">Difficulté:</span>
+                            <div class="flex gap-0.5">
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="group relative bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl overflow-hidden hover:border-dusk-500/30 transition-all duration-500 reveal-on-scroll">
+                    <div class="relative overflow-hidden">
+                        <img src="https://placehold.co/600x400" alt="Atlas Mountains" class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-night-950 via-transparent to-transparent"></div>
+                        <div class="absolute top-4 right-4 px-3 py-1 bg-dusk-500/90 backdrop-blur-sm rounded-full text-xs font-semibold">
+                            <i class="fa-solid fa-sun mr-1"></i> Nouveau
+                        </div>
+                        <div class="absolute bottom-4 left-4 flex gap-2">
+                            <span class="px-2 py-1 bg-white/10 backdrop-blur-sm rounded-full text-xs">Atlas</span>
+                            <span class="px-2 py-1 bg-white/10 backdrop-blur-sm rounded-full text-xs">Maroc</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display text-xl font-bold mb-2 group-hover:text-dusk-400 transition-colors">Atlas Marocain — Terre Ocre</h3>
+                        <p class="text-sm text-white/50 mb-4">Des gorges du Todra aux villages berbères, roulez à travers des paysages lunaires et des oasis cachées.</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex gap-4 text-xs text-white/40">
+                                <span><i class="fa-solid fa-road text-earth-400 mr-1"></i> 430 km</span>
+                                <span><i class="fa-solid fa-mountain text-forest-400 mr-1"></i> 9 800 D+</span>
+                                <span><i class="fa-solid fa-calendar text-dusk-400 mr-1"></i> 8-10 j</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center gap-1">
+                            <span class="text-xs text-white/30">Difficulté:</span>
+                            <div class="flex gap-0.5">
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-white/10 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-white/10 rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="group relative bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl overflow-hidden hover:border-earth-500/30 transition-all duration-500 reveal-on-scroll">
+                    <div class="relative overflow-hidden">
+                        <img src="https://placehold.co/600x400" alt="Patagonia" class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-night-950 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 flex gap-2">
+                            <span class="px-2 py-1 bg-white/10 backdrop-blur-sm rounded-full text-xs">Patagonie</span>
+                            <span class="px-2 py-1 bg-white/10 backdrop-blur-sm rounded-full text-xs">Chili/Argentine</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display text-xl font-bold mb-2 group-hover:text-earth-400 transition-colors">Carretera Austral</h3>
+                        <p class="text-sm text-white/50 mb-4">1240 km de route mythique à travers fjords, forêts millénaires et glaciers spectaculaires en Patagonie chilienne.</p>
+                        <div class="flex gap-4 text-xs text-white/40">
+                            <span><i class="fa-solid fa-road text-earth-400 mr-1"></i> 1240 km</span>
+                            <span><i class="fa-solid fa-mountain text-forest-400 mr-1"></i> 12 000 D+</span>
+                            <span><i class="fa-solid fa-calendar text-dusk-400 mr-1"></i> 18-22 j</span>
+                        </div>
+                        <div class="mt-4 flex items-center gap-1">
+                            <span class="text-xs text-white/30">Difficulté:</span>
+                            <div class="flex gap-0.5">
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-white/10 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-white/10 rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 5 -->
+                <div class="group relative bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl overflow-hidden hover:border-forest-500/30 transition-all duration-500 reveal-on-scroll">
+                    <div class="relative overflow-hidden">
+                        <img src="https://placehold.co/600x400" alt="Japan" class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-night-950 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 flex gap-2">
+                            <span class="px-2 py-1 bg-white/10 backdrop-blur-sm rounded-full text-xs">Shimanami</span>
+                            <span class="px-2 py-1 bg-white/10 backdrop-blur-sm rounded-full text-xs">Japon</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display text-xl font-bold mb-2 group-hover:text-forest-400 transition-colors">Japon — Shimanami Kaido &amp; Beyond</h3>
+                        <p class="text-sm text-white/50 mb-4">Ponts suspendus sur la mer intérieure, temples cachés et onsen. Le bikepacking version zen et raffiné.</p>
+                        <div class="flex gap-4 text-xs text-white/40">
+                            <span><i class="fa-solid fa-road text-earth-400 mr-1"></i> 380 km</span>
+                            <span><i class="fa-solid fa-mountain text-forest-400 mr-1"></i> 4 500 D+</span>
+                            <span><i class="fa-solid fa-calendar text-dusk-400 mr-1"></i> 6-8 j</span>
+                        </div>
+                        <div class="mt-4 flex items-center gap-1">
+                            <span class="text-xs text-white/30">Difficulté:</span>
+                            <div class="flex gap-0.5">
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-white/10 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-white/10 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-white/10 rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 6 -->
+                <div class="group relative bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl overflow-hidden hover:border-dusk-500/30 transition-all duration-500 reveal-on-scroll">
+                    <div class="relative overflow-hidden">
+                        <img src="https://placehold.co/600x400" alt="Scotland" class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-night-950 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 flex gap-2">
+                            <span class="px-2 py-1 bg-white/10 backdrop-blur-sm rounded-full text-xs">Highlands</span>
+                            <span class="px-2 py-1 bg-white/10 backdrop-blur-sm rounded-full text-xs">Écosse</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display text-xl font-bold mb-2 group-hover:text-dusk-400 transition-colors">Highland Trail 550</h3>
+                        <p class="text-sm text-white/50 mb-4">L'une des routes bikepacking les plus emblématiques au monde. Landes, lochs et solitude absolue.</p>
+                        <div class="flex gap-4 text-xs text-white/40">
+                            <span><i class="fa-solid fa-road text-earth-400 mr-1"></i> 880 km</span>
+                            <span><i class="fa-solid fa-mountain text-forest-400 mr-1"></i> 15 000 D+</span>
+                            <span><i class="fa-solid fa-calendar text-dusk-400 mr-1"></i> 6-10 j</span>
+                        </div>
+                        <div class="mt-4 flex items-center gap-1">
+                            <span class="text-xs text-white/30">Difficulté:</span>
+                            <div class="flex gap-0.5">
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                                <div class="w-6 h-1.5 bg-dusk-500 rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center reveal-on-scroll">
+                <a href="#" class="inline-flex items-center gap-2 px-8 py-4 border border-white/20 text-white font-semibold rounded-full hover:bg-white/5 transition-all duration-300">
+                    Voir toutes les destinations
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Map / Parallax Divider -->
+    <section class="relative py-32 overflow-hidden">
+        <div class="absolute inset-0">
+            <img src="https://placehold.co/1920x600" alt="World map bikepacking" class="w-full h-full object-cover opacity-20">
+            <div class="absolute inset-0 bg-gradient-to-r from-night-950 via-night-950/80 to-night-950"></div>
+        </div>
+        <div class="relative max-w-5xl mx-auto px-6 lg:px-8 text-center reveal-on-scroll">
+            <h2 class="font-display text-4xl sm:text-6xl lg:text-7xl font-bold leading-tight mb-8">
+                "La destination n'est qu'un
+                <span class="bg-gradient-to-r from-earth-400 via-dusk-400 to-forest-400 bg-clip-text text-transparent">prétexte.</span>
+                <br>Le chemin est
+                <span class="bg-gradient-to-r from-forest-400 via-earth-400 to-dusk-400 bg-clip-text text-transparent">l'aventure."</span>
+            </h2>
+            <p class="text-white/40 text-lg font-accent">— Philosophie du bikepacking</p>
+        </div>
+    </section>
+
+    <!-- Gear Section -->
+    <section id="gear" class="py-24 lg:py-32 relative bg-night-900/50">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="text-center mb-16 reveal-on-scroll">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-dusk-500/10 border border-dusk-500/20 rounded-full text-dusk-400 text-sm font-accent mb-6">
+                    <i class="fa-solid fa-toolbox"></i>
+                    L'équipement essentiel
+                </div>
+                <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold mb-6">
+                    Préparez votre
+                    <span class="bg-gradient-to-r from-dusk-300 to-earth-400 bg-clip-text text-transparent">setup idéal</span>
+                </h2>
+                <p class="text-lg text-white/50 max-w-2xl mx-auto">
+                    Un bon bikepacker sait que l'équipement fait la différence entre une aventure mémorable et une galère sans fin.
+                </p>
+            </div>
+
+            <!-- Gear Categories -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+                <!-- Bags -->
+                <div class="group bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 text-center hover:bg-white/10 hover:border-earth-500/30 hover:-translate-y-2 transition-all duration-500 reveal-on-scroll">
+                    <div class="w-16 h-16 mx-auto bg-gradient-to-br from-earth-500/20 to-earth-500/5 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                        <i class="fa-solid fa-suitcase text-earth-400 text-2xl"></i>
+                    </div>
+                    <h3 class="font-display text-lg font-bold mb-3">Sacoches</h3>
+                    <p class="text-sm text-white/50 mb-4">Sacoche de selle, de cadre, de guidon — répartissez le poids intelligemment.</p>
+                    <ul class="text-xs text-white/40 space-y-2">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-earth-400"></i> Sacoche de selle 10-16L</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-earth-400"></i> Sacoche de guidon 8-12L</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-earth-400"></i> Sacoche de cadre 3-5L</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-earth-400"></i> Sacoches de fourche</li>
+                    </ul>
+                </div>
+
+                <!-- Shelter -->
+                <div class="group bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 text-center hover:bg-white/10 hover:border-forest-500/30 hover:-translate-y-2 transition-all duration-500 reveal-on-scroll">
+                    <div class="w-16 h-16 mx-auto bg-gradient-to-br from-forest-500/20 to-forest-500/5 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                        <i class="fa-solid fa-campground text-forest-400 text-2xl"></i>
+                    </div>
+                    <h3 class="font-display text-lg font-bold mb-3">Bivouac</h3>
+                    <p class="text-sm text-white/50 mb-4">Abri ultra-léger pour dormir confortablement n'importe où.</p>
+                    <ul class="text-xs text-white/40 space-y-2">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-forest-400"></i> Tente UL 1-2 places</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-forest-400"></i> Sac de couchage 3 saisons</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-forest-400"></i> Matelas gonflable</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-forest-400"></i> Bâche/tarp de secours</li>
+                    </ul>
+                </div>
+
+                <!-- Cooking -->
+                <div class="group bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 text-center hover:bg-white/10 hover:border-dusk-500/30 hover:-translate-y-2 transition-all duration-500 reveal-on-scroll">
+                    <div class="w-16 h-16 mx-auto bg-gradient-to-br from-dusk-500/20 to-dusk-500/5 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                        <i class="fa-solid fa-fire-burner text-dusk-400 text-2xl"></i>
+                    </div>
+                    <h3 class="font-display text-lg font-bold mb-3">Cuisine</h3>
+                    <p class="text-sm text-white/50 mb-4">Cuisiner en pleine nature, un des grands plaisirs du bikepacking.</p>
+                    <ul class="text-xs text-white/40 space-y-2">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-dusk-400"></i> Réchaud compact</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-dusk-400"></i> Popote titane</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-dusk-400"></i> Filtre à eau</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-dusk-400"></i> Couverts légers</li>
+                    </ul>
+                </div>
+
+                <!-- Tech -->
+                <div class="group bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 text-center hover:bg-white/10 hover:border-earth-500/30 hover:-translate-y-2 transition-all duration-500 reveal-on-scroll">
+                    <div class="w-16 h-16 mx-auto bg-gradient-to-br from-earth-500/20 to-earth-500/5 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                        <i class="fa-solid fa-bolt text-earth-400 text-2xl"></i>
+                    </div>
+                    <h3 class="font-display text-lg font-bold mb-3">Tech &amp; Navigation</h3>
+                    <p class="text-sm text-white/50 mb-4">Restez orienté et connecté, même au milieu de nulle part.</p>
+                    <ul class="text-xs text-white/40 space-y-2">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-earth-400"></i> GPS vélo</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-earth-400"></i> Dynamo moyeu</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-earth-400"></i> Batterie externe</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-earth-400"></i> Éclairage puissant</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Weight calculator banner -->
+            <div class="bg-gradient-to-r from-earth-500/10 via-dusk-500/10 to-forest-500/10 border border-white/10 rounded-3xl p-8 lg:p-12 reveal-on-scroll">
+                <div class="grid lg:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="font-display text-2xl lg:text-3xl font-bold mb-4">Setup poids total recommandé</h3>
+                        <p class="text-white/50 mb-6">Pour un bikepacking confortable, visez un poids total de sacs entre 8 et 12 kg. Chaque gramme en moins, c'est du plaisir en plus dans les cols !</p>
+                        <div class="flex flex-wrap gap-4">
+                            <div class="bg-white/5 rounded-xl px-4 py-3 text-center">
+                                <div class="text-2xl font-bold text-earth-400">8-12</div>
+                                <div class="text-xs text-white/40">kg total</div>
+                            </div>
+                            <div class="bg-white/5 rounded-xl px-4 py-3 text-center">
+                                <div class="text-2xl font-bold text-forest-400">30-45L</div>
+                                <div class="text-xs text-white/40">volume total</div>
+                            </div>
+                            <div class="bg-white/5 rounded-xl px-4 py-3 text-center">
+                                <div class="text-2xl font-bold text-dusk-400">3-5</div>
+                                <div class="text-xs text-white/40">sacoches</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <img src="https://placehold.co/600x400" alt="Bikepacking setup" class="w-full h-64 object-cover rounded-2xl">
+                        <div class="absolute inset-0 bg-gradient-to-t from-night-950/60 to-transparent rounded-2xl"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="py-24 lg:py-32 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="text-center mb-16 reveal-on-scroll">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-earth-500/10 border border-earth-500/20 rounded-full text-earth-400 text-sm font-accent mb-6">
+                    <i class="fa-solid fa-camera"></i>
+                    Galerie photo
+                </div>
+                <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold mb-6">
+                    Instantanés
+                    <span class="bg-gradient-to-r from-earth-300 to-forest-400 bg-clip-text text-transparent">d'aventure</span>
+                </h2>
+            </div>
+
+            <!-- Masonry Gallery -->
+            <div class="columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4">
+                <div class="break-inside-avoid group relative rounded-2xl overflow-hidden reveal-on-scroll">
+                    <img src="https://placehold.co/400x600" alt="Sunset bikepacking" class="w-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-night-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-4">
+                        <div>
+                            <p class="text-sm font-semibold">Coucher de soleil sur les Dolomites</p>
+                            <p class="text-xs text-white/60">Italie • Été 2024</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="break-inside-avoid group relative rounded-2xl overflow-hidden reveal-on-scroll">
+                    <img src="https://placehold.co/400x300" alt="Mountain pass" class="w-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-night-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-4">
+                        <div>
+                            <p class="text-sm font-semibold">Col du Galibier</p>
+                            <p class="text-xs text-white/60">France • Automne 2024</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="break-inside-avoid group relative rounded-2xl overflow-hidden reveal-on-scroll">
+                    <img src="https://placehold.co/400x500" alt="Camp by lake" class="w-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-night-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-4">
+                        <div>
+                            <p class="text-sm font-semibold">Bivouac au lac de montagne</p>
+                            <p class="text-xs text-white/60">Suisse • Juillet 2024</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="break-inside-avoid group relative rounded-2xl overflow-hidden reveal-on-scroll">
+                    <img src="https://placehold.co/400x350" alt="Forest trail" class="w-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-night-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-4">
+                        <div>
+                            <p class="text-sm font-semibold">Single en forêt</p>
+                            <p class="text-xs text-white/60">Vosges • Printemps 2024</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="break-inside-avoid group relative rounded-2xl overflow-hidden reveal-on-scroll">
+                    <img src="https://placehold.co/400x450" alt="Desert crossing" class="w-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-night-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-4">
+                        <div>
+                            <p class="text-sm font-semibold">Traversée du désert</p>
+                            <p class="text-xs text-white/60">Maroc • Mars 2024</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="break-inside-avoid group relative rounded-2xl overflow-hidden reveal-on-scroll">
+                    <img src="https://placehold.co/400x550" alt="Night sky camp" class="w-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-night-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-4">
+                        <div>
+                            <p class="text-sm font-semibold">Nuit étoilée</p>
+                            <p class="text-xs text-white/60">Cévennes • Août 2024</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="break-inside-avoid group relative rounded-2xl overflow-hidden reveal-on-scroll">
+                    <img src="https://placehold.co/400x280" alt="River crossing" class="w-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-night-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-4">
+                        <div>
+                            <p class="text-sm font-semibold">Passage de gué</p>
+                            <p class="text-xs text-white/60">Islande • Juin 2024</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="break-inside-avoid group relative rounded-2xl overflow-hidden reveal-on-scroll">
+                    <img src="https://placehold.co/400x400" alt="Bike detail" class="w-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-night-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-4">
+                        <div>
+                            <p class="text-sm font-semibold">Setup gravel prêt</p>
+                            <p class="text-xs text-white/60">Détails du montage</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stories / Testimonials Section -->
+    <section id="stories" class="py-24 lg:py-32 relative bg-night-900/30">
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-earth-500/5 rounded-full blur-3xl"></div>
+
+        <div class="max-w-7xl mx-auto px-6 lg:px-8 relative">
+            <div class="text-center mb-16 reveal-on-scroll">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-dusk-500/10 border border-dusk-500/20 rounded-full text-dusk-400 text-sm font-accent mb-6">
+                    <i class="fa-solid fa-book-open"></i>
+                    Récits de voyage
+                </div>
+                <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold mb-6">
+                    Histoires de
+                    <span class="bg-gradient-to-r from-dusk-300 to-earth-400 bg-clip-text text-transparent">bikepackers</span>
+                </h2>
+            </div>
+
+            <!-- Stories Carousel -->
+            <div class="relative overflow-hidden" id="storiesCarousel">
+                <div class="flex transition-transform duration-700 ease-out" id="storiesTrack">
+                    <!-- Story 1 -->
+                    <div class="w-full md:w-1/2 lg:w-1/3 flex-shrink-0 px-3">
+                        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-8 h-full hover:border-earth-500/20 transition-all duration-300">
+                            <div class="flex items-center gap-4 mb-6">
+                                <img src="https://placehold.co/60x60" alt="Avatar" class="w-14 h-14 rounded-full object-cover border-2 border-earth-500/30">
+                                <div>
+                                    <h4 class="font-semibold">Marine Dupont</h4>
+                                    <p class="text-xs text-white/40">Traversée des Pyrénées • 2024</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-0.5 mb-4">
+                                <i class="fa-solid fa-star text-earth-400 text-sm"></i>
+                                <i class="fa-solid fa-star text-earth-400 text-sm"></i>
+                                <i class="fa-solid fa-star text-earth-400 text-sm"></i>
+                                <i class="fa-solid fa-star text-earth-400 text-sm"></i>
+                                <i class="fa-solid fa-star text-earth-400 text-sm"></i>
+                            </div>
+                            <p class="text-white/60 text-sm leading-relaxed mb-6">"Quatorze jours de pur bonheur. Les Pyrénées à vélo, c'est un monde parallèle. Chaque col gravi était une victoire, chaque bivouac un moment de grâce. J'ai pleuré de joie au Col du Tourmalet sous un ciel étoilé comme je n'en avais jamais vu."</p>
+                            <div class="flex gap-3 text-xs text-white/30">
+                                <span class="px-2 py-1 bg-white/5 rounded-full">520 km</span>
+                                <span class="px-2 py-1 bg-white/5 rounded-full">14 jours</span>
+                                <span class="px-2 py-1 bg-white/5 rounded-full">Solo</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Story 2 -->
+                    <div class="w-full md:w-1/2 lg:w-1/3 flex-shrink-0 px-3">
+                        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-8 h-full hover:border-forest-500/20 transition-all duration-300">
+                            <div class="flex items-center gap-4 mb-6">
+                                <img src="https://placehold.co/60x60" alt="Avatar" class="w-14 h-14 rounded-full object-cover border-2 border-forest-500/30">
+                                <div>
+                                    <h4 class="font-semibold">Thomas Laurent</h4>
+                                    <p class="text-xs text-white/40">Islande Highlands • 2024</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-0.5 mb-4">
+                                <i class="fa-solid fa-star text-forest-400 text-sm"></i>
+                                <i class="fa-solid fa-star text-forest-400 text-sm"></i>
+                                <i class="fa-solid fa-star text-forest-400 text-sm"></i>
+                                <i class="fa-solid fa-star text-forest-400 text-sm"></i>
+                                <i class="fa-solid fa-star text-forest-400 text-sm"></i>
+                            </div>
+                            <p class="text-white/60 text-sm leading-relaxed mb-6">"L'Islande m'a changé. Pousser mon vélo dans des rivières glaciales, dormir face aux aurores boréales, ne croiser personne pendant trois jours... C'est la définition même de l'aventure. Le bikepacking à l'état pur, sans compromis."</p>
+                            <div class="flex gap-3 text-xs text-white/30">
+                                <span class="px-2 py-1 bg-white/5 rounded-full">560 km</span>
+                                <span class="px-2 py-1 bg-white/5 rounded-full">11 jours</span>
+                                <span class="px-2 py-1 bg-white/5 rounded-full">Duo</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Story 3 -->
+                    <div class="w-full md:w-1/2 lg:w-1/3 flex-shrink-0 px-3">
+                        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-8 h-full hover:border-dusk-500/20 transition-all duration-300">
+                            <div class="flex items-center gap-4 mb-6">
+                                <img src="https://placehold.co/60x60" alt="Avatar" class="w-14 h-14 rounded-full object-cover border-2 border-dusk-500/30">
+                                <div>
+                                    <h4 class="font-semibold">Claire Moreau</h4>
+                                    <p class="text-xs text-white/40">Atlas Marocain • 2023</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-0.5 mb-4">
+                                <i class="fa-solid fa-star text-dusk-400 text-sm"></i>
+                                <i class="fa-solid fa-star text-dusk-400 text-sm"></i>
+                                <i class="fa-solid fa-star text-dusk-400 text-sm"></i>
+                                <i class="fa-solid fa-star text-dusk-400 text-sm"></i>
+                                <i class="fa-solid fa-star-half-stroke text-dusk-400 text-sm"></i>
+                            </div>
+                            <p class="text-white/60 text-sm leading-relaxed mb-6">"Le Maroc en gravel, quelle révélation ! L'hospitalité des villageois berbères, le thé à la menthe partagé au bord de la piste, les couleurs incroyables des gorges du Dadès... Chaque journée était différente et magique."</p>
+                            <div class="flex gap-3 text-xs text-white/30">
+                                <span class="px-2 py-1 bg-white/5 rounded-full">430 km</span>
+                                <span class="px-2 py-1 bg-white/5 rounded-full">9 jours</span>
+                                <span class="px-2 py-1 bg-white/5 rounded-full">Groupe</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Story 4 -->
+                    <div class="w-full md:w-1/2 lg:w-1/3 flex-shrink-0 px-3">
+                        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-8 h-full hover:border-earth-500/20 transition-all duration-300">
+                            <div class="flex items-center gap-4 mb-6">
+                                <img src="https://placehold.co/60x60" alt="Avatar" class="w-14 h-14 rounded-full object-cover border-2 border-earth-500/30">
+                                <div>
+                                    <h4 class="font-semibold">Julien Petit</h4>
+                                    <p class="text-xs text-white/40">Japon Shimanami • 2024</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-0.5 mb-4">
+                                <i class="fa-solid fa-star text-earth-400 text-sm"></i>
+                                <i class="fa-solid fa-star text-earth-400 text-sm"></i>
+                                <i class="fa-solid fa-star text-earth-400 text-sm"></i>
+                                <i class="fa-solid fa-star text-earth-400 text-sm"></i>
+                                <i class="fa-solid fa-star text-earth-400 text-sm"></i>
+                            </div>
+                            <p class="text-white/60 text-sm leading-relaxed mb-6">"Le Japon à vélo, c'est une expérience sensorielle unique. Les ponts au-dessus de la mer, les konbini pour ravitailler, les onsen après une longue journée de pédalage. Le mélange parfait entre effort et réconfort."</p>
+                            <div class="flex gap-3 text-xs text-white/30">
+                                <span class="px-2 py-1 bg-white/5 rounded-full">380 km</span>
+                                <span class="px-2 py-1 bg-white/5 rounded-full">7 jours</span>
+                                <span class="px-2 py-1 bg-white/5 rounded-full">Solo</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Story 5 -->
+                    <div class="w-full md:w-1/2 lg:w-1/3 flex-shrink-0 px-3">
+                        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-8 h-full hover:border-forest-500/20 transition-all duration-300">
+                            <div class="flex items-center gap-4 mb-6">
+                                <img src="https://placehold.co/60x60" alt="Avatar" class="w-14 h-14 rounded-full object-cover border-2 border-forest-500/30">
+                                <div>
+                                    <h4 class="font-semibold">Émilie Bernard</h4>
+                                    <p class="text-xs text-white/40">Highland Trail 550 • 2024</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-0.5 mb-4">
+                                <i class="fa-solid fa-star text-forest-400 text-sm"></i>
+                                <i class="fa-solid fa-star text-forest-400 text-sm"></i>
+                                <i class="fa-solid fa-star text-forest-400 text-sm"></i>
+                                <i class="fa-solid fa-star text-forest-400 text-sm"></i>
+                                <i class="fa-solid fa-star text-forest-400 text-sm"></i>
+                            </div>
+                            <p class="text-white/60 text-sm leading-relaxed mb-6">"La HT550, c'est le Graal du bikepacking. Sept jours de course non-stop à travers les Highlands écossais. Boue, vent, pluie, mais aussi des paysages à couper le souffle qui vous font oublier toute la souffrance."</p>
+                            <div class="flex gap-3 text-xs text-white/30">
+                                <span class="px-2 py-1 bg-white/5 rounded-full">880 km</span>
+                                <span class="px-2 py-1 bg-white/5 rounded-full">7 jours</span>
+                                <span class="px-2 py-1 bg-white/5 rounded-full">Race</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Carousel Controls -->
+                <div class="flex items-center justify-center gap-4 mt-10">
+                    <button id="prevStory" class="w-12 h-12 bg-white/5 border border-white/10 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors">
+                        <i class="fa-solid fa-chevron-left text-sm"></i>
+                    </button>
+                    <div class="flex gap-2" id="storyDots"></div>
+                    <button id="nextStory" class="w-12 h-12 bg-white/5 border border-white/10 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors">
+                        <i class="fa-solid fa-chevron-right text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <script>
+                (function() {
+                    const track = document.getElementById('storiesTrack');
+                    const prevBtn = document.getElementById('prevStory');
+                    const nextBtn = document.getElementById('nextStory');
+                    const dotsContainer = document.getElementById('storyDots');
+                    let currentIndex = 0;
+                    let itemsPerView = 3;
+
+                    function updateItemsPerView() {
+                        if (window.innerWidth < 768) itemsPerView = 1;
+                        else if (window.innerWidth < 1024) itemsPerView = 2;
+                        else itemsPerView = 3;
+                    }
+
+                    function getTotalSlides() {
+                        return Math.max(1, 5 - itemsPerView + 1);
+                    }
+
+                    function updateDots() {
+                        dotsContainer.innerHTML = '';
+                        for (let i = 0; i < getTotalSlides(); i++) {
+                            const dot = document.createElement('button');
+                            dot.className = `w-2 h-2 rounded-full transition-all duration-300 ${i === currentIndex ? 'bg-earth-400 w-6' : 'bg-white/20'}`;
+                            dot.addEventListener('click', () => goTo(i));
+                            dotsContainer.appendChild(dot);
+                        }
+                    }
+
+                    function goTo(index) {
+                        currentIndex = Math.max(0, Math.min(index, getTotalSlides() - 1));
+                        const percentage = (currentIndex * (100 / itemsPerView));
+                        track.style.transform = `translateX(-${percentage}%)`;
+                        updateDots();
+                    }
+
+                    prevBtn.addEventListener('click', () => goTo(currentIndex - 1));
+                    nextBtn.addEventListener('click', () => goTo(currentIndex + 1));
+
+                    window.addEventListener('resize', () => {
+                        updateItemsPerView();
+                        goTo(Math.min(currentIndex, getTotalSlides() - 1));
+                    });
+
+                    updateItemsPerView();
+                    updateDots();
+                })();
+            </script>
+        </div>
+    </section>
+
+    <!-- Tips / Blog Section -->
+    <section class="py-24 lg:py-32 relative">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="text-center mb-16 reveal-on-scroll">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-forest-500/10 border border-forest-500/20 rounded-full text-forest-400 text-sm font-accent mb-6">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    Conseils &amp; Astuces
+                </div>
+                <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold mb-6">
+                    Le guide du
+                    <span class="bg-gradient-to-r from-forest-300 to-earth-400 bg-clip-text text-transparent">bikepacker</span>
+                </h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Tip 1 -->
+                <article class="group reveal-on-scroll">
+                    <div class="relative overflow-hidden rounded-2xl mb-6">
+                        <img src="https://placehold.co/600x400" alt="Route planning" class="w-full h-56 object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-night-950/60 to-transparent"></div>
+                        <div class="absolute top-4 left-4 px-3 py-1 bg-earth-500/90 rounded-full text-xs font-semibold">Planification</div>
+                    </div>
+                    <div class="space-y-3">
+                        <h3 class="font-display text-xl font-bold group-hover:text-earth-400 transition-colors">Comment planifier son premier bikepacking</h3>
+                        <p class="text-sm text-white/50 leading-relaxed">De la sélection de l'itinéraire au packing list final, tous les secrets pour réussir votre première sortie bikepacking sans stress.</p>
+                        <a href="#" class="inline-flex items-center gap-2 text-earth-400 text-sm font-semibold hover:gap-3 transition-all duration-300">
+                            Lire l'article <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Tip 2 -->
+                <article class="group reveal-on-scroll">
+                    <div class="relative overflow-hidden rounded-2xl mb-6">
+                        <img src="https://placehold.co/600x400" alt="Nutrition tips" class="w-full h-56 object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-night-950/60 to-transparent"></div>
+                        <div class="absolute top-4 left-4 px-3 py-1 bg-forest-500/90 rounded-full text-xs font-semibold">Nutrition</div>
+                    </div>
+                    <div class="space-y-3">
+                        <h3 class="font-display text-xl font-bold group-hover:text-forest-400 transition-colors">Nutrition en bikepacking : manger léger, rouler loin</h3>
+                        <p class="text-sm text-white/50 leading-relaxed">Quoi manger, quand manger, comment transporter sa nourriture. Le guide complet de la nutrition sur plusieurs jours de vélo.</p>
+                        <a href="#" class="inline-flex items-center gap-2 text-forest-400 text-sm font-semibold hover:gap-3 transition-all duration-300">
+                            Lire l'article <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Tip 3 -->
+                <article class="group reveal-on-scroll">
+                    <div class="relative overflow-hidden rounded-2xl mb-6">
+                        <img src="https://placehold.co/600x400" alt="Bike maintenance" class="w-full h-56 object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-night-950/60 to-transparent"></div>
+                        <div class="absolute top-4 left-4 px-3 py-1 bg-dusk-500/90 rounded-full text-xs font-semibold">Mécanique</div>
+                    </div>
+                    <div class="space-y-3">
+                        <h3 class="font-display text-xl font-bold group-hover:text-dusk-400 transition-colors">Kit mécanique minimal : réparer en pleine nature</h3>
+                        <p class="text-sm text-white/50 leading-relaxed">Les 10 outils indispensables et les réparations essentielles à maîtriser pour ne jamais rester bloqué sur la piste.</p>
+                        <a href="#" class="inline-flex items-center gap-2 text-dusk-400 text-sm font-semibold hover:gap-3 transition-all duration-300">
+                            Lire l'article <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter / CTA Section -->
+    <section id="contact" class="py-24 lg:py-32 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-earth-900/30 via-night-950 to-forest-900/30"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-earth-500/10 rounded-full blur-3xl"></div>
+
+        <div class="max-w-4xl mx-auto px-6 lg:px-8 relative">
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-8 sm:p-12 lg:p-16 text-center reveal-on-scroll">
+                <div class="w-20 h-20 mx-auto bg-gradient-to-br from-earth-500 to-dusk-500 rounded-2xl flex items-center justify-center mb-8 animate-float">
+                    <i class="fa-solid fa-paper-plane text-3xl text-white"></i>
+                </div>
+
+                <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold mb-6">
+                    Prêt pour votre prochaine
+                    <span class="bg-gradient-to-r from-earth-300 via-dusk-400 to-forest-400 bg-clip-text text-transparent">aventure</span> ?
+                </h2>
+
+                <p class="text-lg text-white/50 max-w-xl mx-auto mb-10">
+                    Inscrivez-vous à notre newsletter pour recevoir les meilleurs itinéraires, conseils d'équipement et récits inspirants directement dans votre boîte mail.
+                </p>
+
+                <form class="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto mb-8" onsubmit="event.preventDefault(); this.querySelector('button').textContent='✓ Inscrit !'; this.querySelector('button').classList.add('bg-forest-500');">
+                    <input type="email" placeholder="votre@email.com" required="" class="flex-1 px-6 py-4 bg-white/5 border border-white/10 rounded-full text-white placeholder-white/30 focus:outline-none focus:border-earth-500/50 focus:bg-white/10 transition-all duration-300">
+                    <button type="submit" class="px-8 py-4 bg-gradient-to-r from-earth-500 to-dusk-500 text-white font-semibold rounded-full hover:shadow-lg hover:shadow-earth-500/25 hover:-translate-y-0.5 transition-all duration-300 whitespace-nowrap">
+                        S'inscrire
+                    </button>
+                </form>
+
+                <p class="text-xs text-white/30">
+                    <i class="fa-solid fa-shield-halved mr-1"></i>
+                    Pas de spam, que de l'aventure. Désinscription en un clic.
+                </p>
+
+                <!-- Social links -->
+                <div class="flex items-center justify-center gap-4 mt-10 pt-10 border-t border-white/10">
+                    <span class="text-sm text-white/40 mr-2">Suivez-nous :</span>
+                    <a href="#" class="w-10 h-10 bg-white/5 border border-white/10 rounded-full flex items-center justify-center hover:bg-earth-500/20 hover:border-earth-500/30 transition-all duration-300" aria-label="Instagram">
+                        <i class="fa-brands fa-instagram text-white/60 hover:text-earth-400"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-white/5 border border-white/10 rounded-full flex items-center justify-center hover:bg-earth-500/20 hover:border-earth-500/30 transition-all duration-300" aria-label="YouTube">
+                        <i class="fa-brands fa-youtube text-white/60 hover:text-dusk-400"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-white/5 border border-white/10 rounded-full flex items-center justify-center hover:bg-earth-500/20 hover:border-earth-500/30 transition-all duration-300" aria-label="Strava">
+                        <i class="fa-brands fa-strava text-white/60 hover:text-dusk-400"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-white/5 border border-white/10 rounded-full flex items-center justify-center hover:bg-earth-500/20 hover:border-earth-500/30 transition-all duration-300" aria-label="Komoot">
+                        <i class="fa-solid fa-map text-white/60 hover:text-forest-400"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="relative border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8 py-16">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+                <!-- Brand -->
+                <div class="lg:col-span-1">
+                    <a href="#hero" class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-gradient-to-br from-earth-400 to-dusk-500 rounded-lg flex items-center justify-center">
+                            <i class="fa-solid fa-mountain-sun text-white text-sm"></i>
+                        </div>
+                        <span class="font-display font-bold text-xl">Wild<span class="text-earth-400">Routes</span></span>
+                    </a>
+                    <p class="text-sm text-white/40 leading-relaxed mb-6">
+                        La communauté francophone du bikepacking. Itinéraires, conseils, équipement et inspiration pour vos aventures à deux roues.
+                    </p>
+                    <div class="flex gap-3">
+                        <a href="#" class="w-9 h-9 bg-white/5 rounded-lg flex items-center justify-center hover:bg-earth-500/20 transition-colors" aria-label="Instagram">
+                            <i class="fa-brands fa-instagram text-sm text-white/50"></i>
+                        </a>
+                        <a href="#" class="w-9 h-9 bg-white/5 rounded-lg flex items-center justify-center hover:bg-earth-500/20 transition-colors" aria-label="YouTube">
+                            <i class="fa-brands fa-youtube text-sm text-white/50"></i>
+                        </a>
+                        <a href="#" class="w-9 h-9 bg-white/5 rounded-lg flex items-center justify-center hover:bg-earth-500/20 transition-colors" aria-label="Twitter">
+                            <i class="fa-brands fa-x-twitter text-sm text-white/50"></i>
+                        </a>
+                        <a href="#" class="w-9 h-9 bg-white/5 rounded-lg flex items-center justify-center hover:bg-earth-500/20 transition-colors" aria-label="Strava">
+                            <i class="fa-brands fa-strava text-sm text-white/50"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Navigation -->
+                <div>
+                    <h4 class="font-semibold text-sm uppercase tracking-wider text-white/70 mb-6">Explorer</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#destinations" class="text-sm text-white/40 hover:text-earth-400 transition-colors">Destinations</a></li>
+                        <li><a href="#gear" class="text-sm text-white/40 hover:text-earth-400 transition-colors">Équipement</a></li>
+                        <li><a href="#gallery" class="text-sm text-white/40 hover:text-earth-400 transition-colors">Galerie</a></li>
+                        <li><a href="#stories" class="text-sm text-white/40 hover:text-earth-400 transition-colors">Récits</a></li>
+                        <li><a href="#" class="text-sm text-white/40 hover:text-earth-400 transition-colors">Blog</a></li>
+                    </ul>
+                </div>
+
+                <!-- Ressources -->
+                <div>
+                    <h4 class="font-semibold text-sm uppercase tracking-wider text-white/70 mb-6">Ressources</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-sm text-white/40 hover:text-earth-400 transition-colors">Guide du débutant</a></li>
+                        <li><a href="#" class="text-sm text-white/40 hover:text-earth-400 transition-colors">Checklist équipement</a></li>
+                        <li><a href="#" class="text-sm text-white/40 hover:text-earth-400 transition-colors">Fichiers GPX gratuits</a></li>
+                        <li><a href="#" class="text-sm text-white/40 hover:text-earth-400 transition-colors">Forum communauté</a></li>
+                        <li><a href="#" class="text-sm text-white/40 hover:text-earth-400 transition-colors">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <!-- Legal -->
+                <div>
+                    <h4 class="font-semibold text-sm uppercase tracking-wider text-white/70 mb-6">Légal</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-sm text-white/40 hover:text-earth-400 transition-colors">Mentions légales</a></li>
+                        <li><a href="#" class="text-sm text-white/40 hover:text-earth-400 transition-colors">Politique de confidentialité</a></li>
+                        <li><a href="#" class="text-sm text-white/40 hover:text-earth-400 transition-colors">CGU</a></li>
+                        <li><a href="#" class="text-sm text-white/40 hover:text-earth-400 transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Bottom bar -->
+            <div class="pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-white/30">
+                    © 2025 WildRoutes. Fait avec <i class="fa-solid fa-heart text-dusk-500 mx-1"></i> et beaucoup de kilomètres.
+                </p>
+                <div class="flex items-center gap-6 text-xs text-white/30">
+                    <span class="flex items-center gap-1"><i class="fa-solid fa-globe"></i> FR</span>
+                    <a href="#hero" class="flex items-center gap-1 hover:text-earth-400 transition-colors">
+                        Retour en haut <i class="fa-solid fa-arrow-up"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to top button -->
+    <button id="backToTop" class="fixed bottom-8 right-8 w-12 h-12 bg-earth-500/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg shadow-earth-500/25 z-50 opacity-0 translate-y-4 pointer-events-none transition-all duration-300 hover:bg-earth-500 hover:-translate-y-1" aria-label="Retour en haut">
+        <i class="fa-solid fa-chevron-up text-white"></i>
+        <script>
+            const backToTop = document.getElementById('backToTop');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 600) {
+                    backToTop.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+                    backToTop.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+                } else {
+                    backToTop.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+                    backToTop.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+                }
+            });
+            backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+        </script>
+    </button>
+
+    <!-- Global scroll reveal re-observer for dynamically loaded elements -->
+    <div>
+        <script>
+            const globalRevealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+            document.querySelectorAll('.reveal-on-scroll').forEach(el => {
+                globalRevealObserver.observe(el);
+            });
+
+            // Smooth parallax on scroll
+            let ticking = false;
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    requestAnimationFrame(() => {
+                        ticking = false;
+                    });
+                    ticking = true;
+                }
+            });
+        </script>
+    </div>
+
+</body>
+</html>
